@@ -5,6 +5,7 @@
 <title>Care Quality Dashboard, a case study by Samir Sarker</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Self-assessment and dashboards for NHS clinicians in Wales, built by a UCL team with CarefulAI and used by more than 100 staff.">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://itsamesamir.github.io/care-quality.html">
 <meta property="og:title" content="Care Quality Dashboard, a case study by Samir Sarker">
 <meta property="og:description" content="Self-assessment and dashboards for NHS clinicians in Wales, built by a UCL team with CarefulAI and used by more than 100 staff.">
@@ -14,43 +15,37 @@
 <meta property="og:image:alt" content="Samir Sarker: I work out what’s worth building, then help build it.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<script src="assets/site.js" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top coral"><div class="wrap">
-<a class="name" href="index.html">Samir Sarker</a>
-<nav aria-label="Main"><a href="index.html#work">Work</a><a href="experience.html">Experience</a><a href="index.html#contact">Contact</a></nav>
-</div></header>
+<header class="top">
+<a class="name" href="index.html">Samir<span> Sarker</span></a>
+<nav aria-label="Main"><a href="index.html#projects">Projects</a><a href="index.html#career">Career</a><a href="index.html#about" class="opt">About</a><a href="index.html#contact">Contact</a></nav>
+<button class="theme" type="button" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
 <main id="main">
-<div class="coral open-field">
-<div class="wrap opening"><div><h1>Care standards that staff can check themselves against</h1><p class="lead">A UCL and CarefulAI project that gave NHS clinicians a simple way to assess their own work, and managers a way to see the results.</p><div class="actions"><a class="button full" href="https://students.cs.ucl.ac.uk/2022/group9/">Visit the project site</a></div></div><div class="art"><ul class="steps">
-<li><b>Clinician</b>Completes an honest self-assessment against the Welsh Government standards</li>
-<li><b>Manager</b>Creates the forms, and sees results in dashboards</li>
-<li><b>Hospital</b>Access follows its real hierarchy of roles</li>
-</ul></div></div>
-</div>
-<div class="wrap"><dl class="facts"><div><dt>My part</dt><dd>Database design, automated workflows and dashboards, in a team of four students</dd></div><div><dt>When</dt><dd>October 2022 to March 2023</dd></div><div><dt>Result</dt><dd>Used by more than 100 NHS staff</dd></div></dl>
-<section class="row"><h2>The problem</h2><div><p>The Welsh Government set out standards for high-quality care in 2015, but there was little data on whether they were being met. Reports were on paper, so they were easy to lose and slow to fill in.</p></div></section>
-<section class="row"><h2>What we built</h2><div><div class="calls"><div><h3>Forms that managers can change</h3><p>Managers create new forms and dashboards themselves, so a new question doesn’t need a developer.</p><p class="cost">Built on Airtable and Softr, in place of a fully custom system.</p></div><div><h3>Access that matches the hospital</h3><p>Roles follow the hospital’s own hierarchy, from a team of two up to a head of department.</p><p class="cost">A clinician and a manager open the same tool and get different jobs to do.</p></div><div><h3>Checks as the data comes in</h3><p>Entries are validated on the way in, and the reports build themselves.</p><p class="cost">This cut the time each reporting cycle took.</p></div></div></div></section>
-<section class="row"><h2>What happened</h2><div><p>More than 100 NHS staff used it. The work was presented at the Bevan Commission in 2023 and recognised there for its value to reporting.</p></div></section>
-<p class="next"><a href="scent-study.html">Next: a study where the idea didn’t hold up</a></p></div>
+<div class="wrap case"><h1 style="view-transition-name:care-quality">Care standards that staff can check themselves against</h1><p class="lead">A UCL and CarefulAI project that gave NHS clinicians a simple way to assess their own work, and managers a way to see the results.</p><div class="actions"><a class="button full" href="https://students.cs.ucl.ac.uk/2022/group9/">Visit the project site</a></div>
+<dl class="facts"><div><dt>My part</dt><dd>Database design, automated workflows and dashboards, in a team of four students</dd></div><div><dt>When</dt><dd>October 2022 to March 2023</dd></div><div><dt>Result</dt><dd>Used by more than 100 NHS staff</dd></div></dl>
+<section class="panel wide try"><div class="say"><h2>See who does what</h2><p>Switch roles to follow one assessment through the tool.</p></div><div class="demo" data-demo="care"><fieldset class="seg"><legend class="hide">Choose a role</legend><label><input type="radio" name="role" value="clinician" checked>I’m a clinician</label><label><input type="radio" name="role" value="manager">I’m a manager</label></fieldset><ol class="flow"><li data-who="manager">Create a form from the care standards</li><li data-who="clinician" class="on">Complete the self-assessment</li><li data-who="tool">Entries are checked as they come in</li><li data-who="manager">See the results in a dashboard</li></ol><p class="said" aria-live="polite">Managers create the forms and see the results. Clinicians assess their own work.</p></div></section>
+<div class="body"><nav aria-label="On this page"><a href="#the-problem">The problem</a><a href="#what-we-built">What we built</a><a href="#what-happened">What happened</a></nav><div>
+<section class="part" id="the-problem"><h2>The problem</h2><p>The Welsh Government set out standards for high-quality care in 2015, but there was little data on whether they were being met. Reports were on paper, so they were easy to lose and slow to fill in.</p></section>
+<section class="part" id="what-we-built"><h2>What we built</h2><ul class="calls"><li><div><h3>Forms that managers can change</h3><p>Managers create new forms and dashboards themselves, so a new question doesn’t need a developer.</p></div><p class="cost">Built on Airtable and Softr, in place of a fully custom system.</p></li><li><div><h3>Access that matches the hospital</h3><p>Roles follow the hospital’s own hierarchy, from a team of two up to a head of department.</p></div><p class="cost">A clinician and a manager open the same tool and get different jobs to do.</p></li><li><div><h3>Checks as the data comes in</h3><p>Entries are validated on the way in, and the reports build themselves.</p></div><p class="cost">This cut the time each reporting cycle took.</p></li></ul></section>
+<section class="part" id="what-happened"><h2>What happened</h2><p>More than 100 NHS staff used it. The work was presented at the Bevan Commission in 2023 and recognised there for its value to reporting.</p></section>
+</div></div>
+<a class="next" href="scent-study.html"><span>Next project<strong>Scent and exercise study</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </main>
-<footer><div class="wrap">
-<div><p class="name">Samir Sarker</p></div>
-<ul>
-<li><a href="friction.html">Friction</a></li>
-<li><a href="circle.html">Circle</a></li>
-<li><a href="care-quality.html">Care Quality Dashboard</a></li>
-<li><a href="scent-study.html">Scent and exercise study</a></li>
-</ul>
-<ul>
-<li><a href="experience.html">Experience</a></li>
-<li><a href="index.html#contact">Contact</a></li>
-<li><a href="https://www.linkedin.com/in/ahamedsamirsarker/">LinkedIn</a></li>
-<li><a href="https://github.com/Itsamesamir">GitHub</a></li>
-</ul>
+<footer class="foot"><div class="wrap"><b>Samir Sarker</b>
+<a href="friction.html">Friction</a>
+<a href="circle.html">Circle</a>
+<a href="care-quality.html">Care Quality Dashboard</a>
+<a href="scent-study.html">Scent study</a>
+<a href="experience.html">Full career</a>
+<a href="https://www.linkedin.com/in/ahamedsamirsarker/">LinkedIn</a>
+<a href="https://github.com/Itsamesamir">GitHub</a>
 </div></footer>
 </body>
 </html>
