@@ -4,51 +4,81 @@ const all = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const picked = el => el.querySelector('.seg input:checked')?.value;
 
-// Light and dark
+// Drag or scroll effects share one gentle follow: each frame closes a small part of the distance left.
+const each = (el, frame) => {
+  let on = false, id = 0;
+  const loop = () => { frame(); id = on ? requestAnimationFrame(loop) : 0; };
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) loop(); }).observe(el);
+};
+
+// Opening screen: a pane of glass holding an enlarged copy of the page behind it
 {
-  const button = document.querySelector('.theme');
-  const isDark = () => (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
-  const label = () => button.setAttribute('aria-pressed', isDark());
-  label();
-  button.addEventListener('click', async () => {
-    const flip = () => {
-      root.dataset.theme = isDark() ? 'light' : 'dark';
-      try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-      label();
+  const sk = document.querySelector('.open');
+  if (sk) {
+    const pane = sk.querySelector('.pane'), page = sk.querySelector('.sheet1');
+    for (const kind of ['', 'fringe']) {
+      const copy = page.cloneNode(true);
+      copy.inert = true; if (kind) copy.classList.add(kind);
+      all('h1', copy).forEach(h => { const p = document.createElement('p'); p.className = h.className; p.innerHTML = h.innerHTML; h.replaceWith(p); });
+      pane.append(copy);
+    }
+    let x, y, tx, ty, grab = null, moved = false, ease = .022;
+    const size = () => {
+      const W = sk.clientWidth, H = sk.clientHeight;
+      pane.style.setProperty('--W', W + 'px'); pane.style.setProperty('--H', H + 'px');
+      if (!moved) { // rest over the end of the headline, clear of the text below it
+        const top = sk.getBoundingClientRect().top, h = pane.offsetHeight;
+        tx = W > 832 ? W * .6 : W * .42;
+        ty = Math.min(page.querySelector('h1').getBoundingClientRect().bottom - top - h * (W > 832 ? .45 : .27), page.querySelector('.cols').getBoundingClientRect().top - top - h - 16);
+      }
+      if (x === undefined) { x = calm.matches ? tx : -pane.offsetWidth; y = calm.matches ? ty : H * .12; }
     };
-    if (!document.startViewTransition || calm.matches) return flip();
-    root.classList.add('theming');
-    const change = document.startViewTransition(flip);
-    try {
-      await change.ready;
-      const r = button.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
-      const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-        { duration: 550, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
-      await change.finished;
-    } catch {}
-    root.classList.remove('theming');
-  });
+    size();
+    addEventListener('resize', size);
+    each(sk, () => {
+      x += (tx - x) * ease; y += (ty - y) * ease;
+      pane.style.setProperty('--x', x.toFixed(2) + 'px'); pane.style.setProperty('--y', y.toFixed(2) + 'px');
+    });
+    pane.addEventListener('pointerdown', e => { grab = [e.clientX - x, e.clientY - y]; tx = x; ty = y; moved = true; ease = .07; pane.setPointerCapture(e.pointerId); });
+    pane.addEventListener('pointermove', e => {
+      if (!grab) return;
+      tx = Math.max(-80, Math.min(sk.clientWidth - 80, e.clientX - grab[0]));
+      ty = Math.max(-80, Math.min(sk.clientHeight - 80, e.clientY - grab[1]));
+    });
+    for (const n of ['pointerup', 'pointercancel']) pane.addEventListener(n, () => { grab = null; });
+  }
 }
 
-// Hero map: drag to spin. Links still work as links.
-for (const map of all('.map')) {
-  let spin = 0, last = null, moved = 0, speed = 0, raf = 0;
-  const angle = e => { const r = map.getBoundingClientRect(); return Math.atan2(e.clientY - r.y - r.height / 2, e.clientX - r.x - r.width / 2) * 180 / Math.PI; };
-  const turn = by => { spin += by; map.style.setProperty('--spin', spin + 'deg'); };
-  const coast = () => { speed *= .94; turn(speed); if (Math.abs(speed) > .05) raf = requestAnimationFrame(coast); };
-  map.addEventListener('pointerdown', e => { if (e.button) return; cancelAnimationFrame(raf); map.style.animation = 'none'; last = angle(e); moved = speed = 0; });
-  addEventListener('pointermove', e => {
-    if (last === null) return;
-    const now = angle(e), by = ((now - last + 540) % 360) - 180;
-    last = now; moved += Math.abs(by); speed = by; turn(by);
-    if (moved > 3) map.classList.add('drag');
+// Projects: the names are links to full pages, and open on a sheet of glass first
+for (const link of all('[data-sheet]')) {
+  const sheet = document.getElementById(link.dataset.sheet);
+  if (!sheet?.showModal) continue;
+  const close = () => {
+    if (!sheet.open || sheet.classList.contains('shut')) return;
+    sheet.classList.add('shut'); link.classList.remove('on');
+    setTimeout(() => { sheet.close(); sheet.classList.remove('shut'); }, calm.matches ? 0 : 1100);
+  };
+  link.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (sheet.open) return;
+    link.classList.add('on'); sheet.showModal(); sheet.querySelector('.scroll').scrollTop = 0;
   });
-  const stop = () => { if (last === null) return; last = null; map.classList.remove('drag'); if (!calm.matches) coast(); };
-  addEventListener('pointerup', stop);
-  addEventListener('pointercancel', stop);
-  map.addEventListener('click', e => { if (moved > 3) e.preventDefault(); moved = 0; });
-  map.addEventListener('dragstart', e => e.preventDefault());
+  sheet.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('.x')) close(); });
+}
+
+// Career: the sun crosses the slabs as you scroll past them
+{
+  const wall = document.querySelector('.career');
+  if (wall && !calm.matches) {
+    let at = null;
+    each(wall, () => {
+      const r = wall.getBoundingClientRect(), to = 1 - 2 * Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+      at = at === null ? to : at + (to - at) * .05;
+      wall.style.setProperty('--sx', (at * 1.7).toFixed(3)); wall.style.setProperty('--sy', (1.05 - Math.abs(at) * .5).toFixed(3));
+    });
+  }
 }
 
 const demos = {
@@ -169,25 +199,3 @@ const demos = {
   },
 };
 for (const el of all('[data-demo]')) demos[el.dataset.demo](el);
-
-// A link to a career row opens it
-{
-  const open = () => { const row = document.getElementById(location.hash.slice(1)); if (!row?.matches('details')) return; row.open = true; setTimeout(() => row.scrollIntoView({ block: 'center' }), 400); };
-  addEventListener('hashchange', open);
-  open();
-}
-
-// Case studies: mark the section being read
-{
-  const links = all('.body > nav a');
-  if (links.length) {
-    const parts = links.map(a => document.querySelector(a.hash));
-    const mark = () => {
-      let at = parts.findLastIndex(p => p.getBoundingClientRect().top < innerHeight * .4);
-      if (at < 0) at = 0;
-      links.forEach((a, i) => { a.classList.toggle('now', i === at); i === at ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); });
-    };
-    addEventListener('scroll', mark, { passive: true });
-    mark();
-  }
-}

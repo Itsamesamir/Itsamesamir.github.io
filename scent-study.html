@@ -5,47 +5,44 @@
 <title>Scent and exercise study by Samir Sarker</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="An app, custom sensors and a controlled experiment with 15 people on whether scent changes how well you lift.">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#cfd1ce">
 <link rel="canonical" href="https://itsamesamir.github.io/scent-study.html">
 <meta property="og:title" content="Scent and exercise study by Samir Sarker">
 <meta property="og:description" content="An app, custom sensors and a controlled experiment with 15 people on whether scent changes how well you lift.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://itsamesamir.github.io/scent-study.html">
 <meta property="og:image" content="https://itsamesamir.github.io/assets/share.jpg">
-<meta property="og:image:alt" content="Samir Sarker: I work out what’s worth building, then help build it.">
+<meta property="og:image:alt" content="Samir Sarker works out what’s worth building">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/instrument.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/stix.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/schibsted.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
-<script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<script>document.documentElement.classList.add('js')</script>
 <script src="assets/site.js" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top">
-<a class="name" href="index.html">Samir<span> Sarker</span></a>
-<nav aria-label="Main"><a href="index.html#projects">Projects</a><a href="index.html#career">Career</a><a href="index.html#about" class="opt">About</a><a href="index.html#contact">Contact</a></nav>
-<button class="theme" type="button" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-</header>
+<header class="top"><a class="name" href="index.html">Samir Sarker</a><nav aria-label="Main" style="display:flex"><a href="index.html#projects">Projects</a><a href="index.html#career">Career</a><a href="index.html#about" class="opt">About</a><a href="index.html#contact">Contact</a></nav></header>
 <main id="main">
-<div class="wrap case"><h1 style="view-transition-name:scent-study">I tested the idea, and it didn’t hold up</h1><p class="lead">For my final-year project at UCL I asked whether a smell could help someone lift better, and built what I needed to find out.</p><div class="actions"><a class="button full" href="https://github.com/Itsamesamir/scentsAndPA">See the code and analysis</a></div>
-<dl class="facts"><div><dt>My part</dt><dd>All of it: question, app, hardware, experiment and analysis</dd></div><div><dt>When</dt><dd>2025</dd></div><div><dt>Result</dt><dd>No clear effect for peppermint or lemon</dd></div></dl>
-<section class="panel wide try"><div class="say"><h2>Explore the result</h2><p>Thirteen people had both measurements to compare for each scent. Add more people to see how the uncertainty would shrink if the average stayed the same.</p></div><div class="demo" data-demo="study"><fieldset class="seg"><legend class="hide">Choose a scent</legend><label><input type="radio" name="scent" value="Peppermint" checked>Peppermint</label><label><input type="radio" name="scent" value="Lemon">Lemon</label></fieldset><div><div class="axis" role="img" aria-label="Change in muscle contraction against no scent. The dot is the average and the bar is the 95% range."><i style="left:17.1%;width:58.2%"></i><u style="left:49.8%"></u></div><div class="scale"><span style="left:20%">10 points lower</span><span style="left:60%">No change</span></div></div><p class="soft">Muscle contraction against no scent. The dot is the average, the bar is the 95% range.</p><div class="range"><label for="people">What if more people took part? <output for="people">13, the real study</output></label><input type="range" id="people" min="13" max="130" step="1" value="13"></div><p class="said" aria-live="polite">Peppermint’s range includes no change, so I can’t say it did anything.</p></div></section>
-<div class="body"><nav aria-label="On this page"><a href="#the-question">The question</a><a href="#what-i-built">What I built</a><a href="#what-i-found">What I found</a></nav><div>
-<section class="part" id="the-question"><h2>The question</h2><p>Scents are sold as a way to boost performance. I wanted to know whether a short burst of one during bicep curls would change how hard the muscle works, how long each lift lasts or how fast the heart recovers.</p></section>
-<section class="part" id="what-i-built"><h2>What I built</h2><ul class="calls"><li><div><h3>An app that runs the session</h3><p>It connects to the sensors, releases the scent on a schedule and records each set, so every person got the same timing.</p></div><p class="cost">Built for phones with React Native.</p></li><li><div><h3>Sensors for what matters</h3><p>Heart rate, muscle pressure and movement, recorded live.</p></div><p class="cost">Two small custom devices, plus the phone’s own motion sensor.</p></li><li><div><h3>A fair comparison</h3><p>Each person was compared with themselves, across peppermint, lemon, civet and no scent.</p></div><p class="cost">This matters with a group as small as 15.</p></li></ul></section>
-<section class="part" id="what-i-found"><h2>What I found</h2><p>Muscle contraction didn’t clearly change with peppermint (p = 0.54) or lemon (p = 0.37). One test out of several hinted that lifts lasted slightly longer with lemon (p = 0.048), but the other test of the same thing didn’t agree (p = 0.14), so I don’t count it.</p><p>With a group this small, a modest effect could still be hiding. What I can say is that there wasn’t a big one, and I’d want that evidence before anyone built a product on it.</p></section>
-</div></div>
-<a class="next" href="friction.html"><span>Next project<strong>Friction</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<div class="head noise"><h1 class="huge" style="view-transition-name:scent-study">Scent study</h1><p class="say">I tested the idea, and it didn’t hold up.</p><p class="say">For my final-year project at UCL I asked whether a smell could help someone lift better, and built what I needed to find out.</p><div class="actions"><a class="button" href="https://github.com/Itsamesamir/scentsAndPA">See the code and analysis</a></div>
+<dl class="facts"><div><dt>My part</dt><dd>All of it: question, app, hardware, experiment and analysis</dd></div><div><dt>When</dt><dd>2025</dd></div><div><dt>Result</dt><dd>No clear effect for peppermint or lemon</dd></div></dl></div>
+<section class="try"><div><h2>Explore the result</h2><p>Thirteen people had both measurements to compare for each scent. Add more people to see how the uncertainty would shrink if the average stayed the same.</p></div><div class="demo" data-demo="study"><fieldset class="seg"><legend class="hide">Choose a scent</legend><label><input type="radio" name="scent" value="Peppermint" checked>Peppermint</label><label><input type="radio" name="scent" value="Lemon">Lemon</label></fieldset><div><div class="axis" role="img" aria-label="Change in muscle contraction against no scent. The green mark is the average and the bar is the 95% range."><i style="left:17.1%;width:58.2%"></i><u style="left:49.8%"></u></div><div class="scale"><span style="left:20%">10 points lower</span><span style="left:60%">No change</span></div></div><p class="soft">Muscle contraction against no scent. The green mark is the average, the bar is the 95% range.</p><div class="range"><label for="people">What if more people took part? <output for="people">13, the real study</output></label><input type="range" id="people" min="13" max="130" step="1" value="13"></div><p class="said" aria-live="polite">Peppermint’s range includes no change, so I can’t say it did anything.</p></div></section>
+<div class="body">
+<section class="pair" style="padding:0"><h2>The question</h2><div><p>Scents are sold as a way to boost performance. I wanted to know whether a short burst of one during bicep curls would change how hard the muscle works, how long each lift lasts or how fast the heart recovers.</p></div></section>
+<section class="pair" style="padding:0"><h2>What I built</h2><div><ul class="calls"><li><div><h3>An app that runs the session</h3><p>It connects to the sensors, releases the scent on a schedule and records each set, so every person got the same timing.</p></div><p class="cost">Built for phones with React Native.</p></li><li><div><h3>Sensors for what matters</h3><p>Heart rate, muscle pressure and movement, recorded live.</p></div><p class="cost">Two small custom devices, plus the phone’s own motion sensor.</p></li><li><div><h3>A fair comparison</h3><p>Each person was compared with themselves, across peppermint, lemon, civet and no scent.</p></div><p class="cost">This matters with a group as small as 15.</p></li></ul></div></section>
+<section class="pair" style="padding:0"><h2>What I found</h2><div><p>Muscle contraction didn’t clearly change with peppermint (p = 0.54) or lemon (p = 0.37). One test out of several hinted that lifts lasted slightly longer with lemon (p = 0.048), but the other test of the same thing didn’t agree (p = 0.14), so I don’t count it.</p><p>With a group this small, a modest effect could still be hiding. What I can say is that there wasn’t a big one, and I’d want that evidence before anyone built a product on it.</p></div></section>
+</div>
+<a class="next noise" href="friction.html">Next project<strong class="huge" style="view-transition-name:friction">Friction</strong></a>
 </main>
-<footer class="foot"><div class="wrap"><b>Samir Sarker</b>
+<footer class="foot pad"><b>Samir Sarker</b>
 <a href="friction.html">Friction</a>
 <a href="circle.html">Circle</a>
-<a href="care-quality.html">Care Quality Dashboard</a>
+<a href="care-quality.html">Care Quality</a>
 <a href="scent-study.html">Scent study</a>
 <a href="experience.html">Full career</a>
 <a href="https://www.linkedin.com/in/ahamedsamirsarker/">LinkedIn</a>
 <a href="https://github.com/Itsamesamir">GitHub</a>
-</div></footer>
+</footer>
 </body>
 </html>
