@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Scent and exercise study by Samir Sarker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An app, custom sensors and a controlled experiment with 15 people on whether scent changes how well you lift.">
+<link rel="canonical" href="https://itsamesamir.github.io/scent-study.html">
+<meta property="og:title" content="Scent and exercise study by Samir Sarker">
+<meta property="og:description" content="An app, custom sensors and a controlled experiment with 15 people on whether scent changes how well you lift.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://itsamesamir.github.io/scent-study.html">
+<meta property="og:image" content="https://itsamesamir.github.io/assets/share.jpg">
+<meta property="og:image:alt" content="Samir Sarker: I work out what’s worth building, then help build it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top mint"><div class="wrap">
+<a class="name" href="index.html">Samir Sarker</a>
+<nav aria-label="Main"><a href="index.html#work">Work</a><a href="experience.html">Experience</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+<main id="main">
+<div class="mint open-field">
+<div class="wrap opening"><div><h1>I tested the idea, and it didn’t hold up</h1><p class="lead">For my final-year project at UCL I asked whether a smell could help someone lift better, and built what I needed to find out.</p><div class="actions"><a class="button full" href="https://github.com/Itsamesamir/scentsAndPA">See the code and analysis</a></div></div><div class="art"><div class="effect" role="img" aria-label="Change in muscle contraction compared with no scent. Peppermint: 2.6 points lower, likely range 10.7 lower to 3.8 higher. Lemon: 2.1 points higher, likely range 1.6 lower to 6.5 higher. Both ranges include zero."><h3>Change in muscle contraction</h3><div class="bar"><b>Peppermint</b><div class="axis"><i style="left:17.1%;width:58.2%"></i><u style="left:49.8%"></u></div></div><div class="bar"><b>Lemon</b><div class="axis"><i style="left:53.8%;width:32.3%"></i><u style="left:68.2%"></u></div></div><div class="scale"><span style="left:20%">−10</span><span style="left:60%">No change</span></div><p>Percentage points against no scent. Dots are averages, bars are 95% ranges.</p></div></div></div>
+</div>
+<div class="wrap"><dl class="facts"><div><dt>My part</dt><dd>All of it: question, app, hardware, experiment and analysis</dd></div><div><dt>When</dt><dd>2025</dd></div><div><dt>Result</dt><dd>No clear effect for peppermint or lemon</dd></div></dl>
+<section class="row"><h2>The question</h2><div><p>Scents are sold as a way to boost performance. I wanted to know whether a short burst of one during bicep curls would change how hard the muscle works, how long each lift lasts or how fast the heart recovers.</p></div></section>
+<section class="row"><h2>What I built</h2><div><div class="calls"><div><h3>An app that runs the session</h3><p>It connects to the sensors, releases the scent on a schedule and records each set, so every person got the same timing.</p><p class="cost">Built for phones with React Native.</p></div><div><h3>Sensors for what matters</h3><p>Heart rate, muscle pressure and movement, recorded live.</p><p class="cost">Two small custom devices, plus the phone’s own motion sensor.</p></div><div><h3>A fair comparison</h3><p>Each person was compared with themselves, across peppermint, lemon, civet and no scent.</p><p class="cost">This matters with a group as small as 15.</p></div></div></div></section>
+<section class="row"><h2>What I found</h2><div><p>Muscle contraction didn’t clearly change with peppermint (p = 0.54) or lemon (p = 0.37). Thirteen people had both measurements to compare for each scent.</p><p>With a group this small, a modest effect could still be hiding. What I can say is that there wasn’t a big one, and I’d want that evidence before anyone built a product on it.</p></div></section>
+<p class="next"><a href="friction.html">Next: Friction, an app that slows other apps down</a></p></div>
+</main>
+<footer><div class="wrap">
+<div><p class="name">Samir Sarker</p></div>
+<ul>
+<li><a href="friction.html">Friction</a></li>
+<li><a href="circle.html">Circle</a></li>
+<li><a href="care-quality.html">Care Quality Dashboard</a></li>
+<li><a href="scent-study.html">Scent and exercise study</a></li>
+</ul>
+<ul>
+<li><a href="experience.html">Experience</a></li>
+<li><a href="index.html#contact">Contact</a></li>
+<li><a href="https://www.linkedin.com/in/ahamedsamirsarker/">LinkedIn</a></li>
+<li><a href="https://github.com/Itsamesamir">GitHub</a></li>
+</ul>
+</div></footer>
+</body>
+</html>

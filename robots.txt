@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://itsamesamir.github.io/sitemap.xml

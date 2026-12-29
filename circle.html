@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Circle, a case study by Samir Sarker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Circle is a social network limited to friends and their friends, with no counts and no ranking. The decisions and trade-offs behind it.">
+<link rel="canonical" href="https://itsamesamir.github.io/circle.html">
+<meta property="og:title" content="Circle, a case study by Samir Sarker">
+<meta property="og:description" content="Circle is a social network limited to friends and their friends, with no counts and no ranking. The decisions and trade-offs behind it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://itsamesamir.github.io/circle.html">
+<meta property="og:image" content="https://itsamesamir.github.io/assets/share.jpg">
+<meta property="og:image:alt" content="Samir Sarker: I work out what’s worth building, then help build it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top sky"><div class="wrap">
+<a class="name" href="index.html">Samir Sarker</a>
+<nav aria-label="Main"><a href="index.html#work">Work</a><a href="experience.html">Experience</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+<main id="main">
+<div class="sky open-field">
+<div class="wrap opening"><div><h1>A social network with nothing to count</h1><p class="lead">Circle is for the photos and stories that don’t belong in a group chat, but that you wouldn’t post for everyone.</p><div class="actions"><a class="button full" href="index.html#contact">Ask me for a demo</a></div></div><div class="art"><img class="round" src="assets/circle-map.webp" width="1310" height="1310" alt="Circle’s map. One person in the middle, their friends in an inner ring, and friends of those friends in an outer ring."></div></div>
+</div>
+<div class="wrap"><dl class="facts"><div><dt>My part</dt><dd>Idea, product rules and design direction, with Claude as my coding partner</dd></div><div><dt>When</dt><dd>2026</dd></div><div><dt>Status</dt><dd>Working prototype with sample people. Not public</dd></div></dl>
+<section class="row"><h2>The problem</h2><div><p>Public feeds reward reach. Ranking favours whatever gets clicked, visible counts turn sharing into performing, and strangers can pile in.</p><p>My bet is that a smaller audience you can name leads to fewer, better posts, and a feed you can finish.</p></div></section>
+<figure class="wide"><img class="cut" src="assets/circle-share.webp" width="1712" height="1196" loading="lazy" alt="Circle’s share window. Choosing Friends and their friends shows the people who will see the post, by name and in two rings."><figcaption>Before you share, you see who will see it. People are made up. Photos in both pictures are by <a href="https://www.flickr.com/photos/dok1/187670805">Don O’Brien</a>, <a href="https://www.flickr.com/photos/gartenfreuden/14672893634">Dornenwolf</a> and <a href="https://www.flickr.com/photos/sue_salisbury-maui-hawaii/16104782702">Sue Salisbury</a>, cropped, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</figcaption></figure><section class="row"><h2>What I decided</h2><div><div class="calls"><div><h3>Two rings and no further</h3><p>Your friends, and their friends. Every post picks one ring or both. Anyone further away can find your name but never your posts.</p><p class="cost">The cost: even two rings can be thousands of people, so each post has to make its audience obvious.</p></div><div><h3>No counts for anyone</h3><p>You can love a post. Only its author sees who did, and never as a number.</p><p class="cost">The cost: it gives up the usual tools for getting people to come back.</p></div><div><h3>Newest first, then stop</h3><p>The feed runs in time order and ends with “You’re all caught up”.</p><p class="cost">The cost: less time in the app, which is the point.</p></div><div><h3>Friends only for messages</h3><p>A friend of a friend can see a post if you allow it, but can’t message you.</p><p class="cost">The cost: getting to know someone new takes an extra step.</p></div></div></div></section>
+<section class="row"><h2>The hard part</h2><div><p>Circle is empty until your friends are on it. That is a bigger risk than anything technical.</p><p>So I’d start with a group that already knows each other, such as a club or a class, and bring everyone in together.</p></div></section>
+<p class="next"><a href="care-quality.html">Next: Care Quality Dashboard, used by NHS staff</a></p></div>
+</main>
+<footer><div class="wrap">
+<div><p class="name">Samir Sarker</p></div>
+<ul>
+<li><a href="friction.html">Friction</a></li>
+<li><a href="circle.html">Circle</a></li>
+<li><a href="care-quality.html">Care Quality Dashboard</a></li>
+<li><a href="scent-study.html">Scent and exercise study</a></li>
+</ul>
+<ul>
+<li><a href="experience.html">Experience</a></li>
+<li><a href="index.html#contact">Contact</a></li>
+<li><a href="https://www.linkedin.com/in/ahamedsamirsarker/">LinkedIn</a></li>
+<li><a href="https://github.com/Itsamesamir">GitHub</a></li>
+</ul>
+</div></footer>
+</body>
+</html>
