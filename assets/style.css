@@ -48,7 +48,7 @@ section,.pad{padding-inline:var(--pad)}
 .sheet1{position:absolute;inset:0;padding:clamp(5rem,11vh,8rem) var(--pad) clamp(1.5rem,4vw,3rem);display:flex;flex-direction:column;justify-content:space-between;gap:2rem;background-color:var(--wall)}
 .sheet1 .huge{font-size:clamp(3.5rem,min(11.2vw,19vh),11rem)}
 .sheet1 .huge{text-wrap:wrap}
-.line{font-family:var(--serif);font-size:clamp(1.6rem,3.3vw,3.1rem);line-height:1.12;letter-spacing:-.022em;max-width:14em;width:fit-content;text-wrap:balance}
+.line{font-family:var(--serif);font-size:clamp(1.95rem,4.2vw,4rem);line-height:1.1;letter-spacing:-.022em;max-width:14em;width:fit-content;text-wrap:balance}
 .rain{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
 .pane{position:absolute;display:none;left:0;top:0;z-index:2;--w:min(40vw,25rem);--h:min(27vw,16rem);--zoom:1.25;width:var(--w);height:var(--h);translate:var(--x) var(--y);overflow:hidden;cursor:grab;touch-action:pan-y;box-shadow:0 2.4rem 3.6rem -1rem rgb(0 0 0/.4),0 .3rem .8rem rgb(0 0 0/.2)}
 .js .pane{display:block}
@@ -183,17 +183,13 @@ input[type=range]::-moz-range-thumb{width:1.6rem;height:2.5rem;background:var(--
 .button[hidden]{display:none}
 .button:disabled{background:var(--wall);color:var(--soft);box-shadow:none;cursor:default}
 
-/* Music and rain. Silent until someone presses play */
+/* Music. Silent until someone presses play */
 .player{position:fixed;right:var(--pad);bottom:1rem;z-index:9;display:flex;align-items:center;background-color:rgb(232 239 236/.86);box-shadow:0 .8rem 1.8rem rgb(0 0 0/.25);view-transition-name:player}
 .player[hidden],.player [hidden]{display:none}
 .player button{position:relative;z-index:1;display:grid;place-items:center;width:2.9rem;height:2.9rem;padding:0;border:0;background:none;color:#000;cursor:pointer;transition:background .8s,color .8s}
 .player button:hover{background:#fff}
 .player button:focus-visible{outline-offset:-4px}
 .player svg{width:1.25rem;height:1.25rem;fill:currentColor}
-.player [data-do=rain] svg{fill:none;stroke:currentColor;stroke-width:2}
-.player [data-do=rain][aria-pressed=true] svg{fill:var(--green);stroke:var(--green)}
-.player p{position:relative;z-index:1;font-weight:700;font-size:.95rem;white-space:nowrap}
-.player p:not(:empty){padding-inline:.4rem 1.1rem}
 
 /* Project and career pages */
 .head{background-color:var(--wall);margin-top:-3.5rem;padding:clamp(7rem,16vh,11rem) var(--pad) clamp(2rem,5vw,4rem)}

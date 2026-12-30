@@ -18,7 +18,7 @@ function rain(sk, page) {
   const scene = document.createElement('canvas'), c = scene.getContext('2d'); // the page as the drops see it
   view.className = 'rain'; view.setAttribute('aria-hidden', 'true'); sk.append(view);
   const any = (a, b) => a + Math.random() * (b - a), D = Math.min(2, devicePixelRatio || 1);
-  let W, H, drops = [], falling = [], last = 0, next = 0, on = true, words;
+  let W, H, drops = [], falling = [], last = 0, next = 0, words;
 
   const paint = () => {
     scene.width = W; scene.height = H;
@@ -105,20 +105,15 @@ function rain(sk, page) {
   };
   document.fonts.ready.then(() => {
     size(); addEventListener('resize', size);
-    if (!calm.matches) each(sk, () => { if (on) step(performance.now()); });
+    if (!calm.matches) each(sk, () => { step(performance.now()); });
   });
-  const button = document.querySelector('[data-do=rain]');
-  if (button) {
-    new IntersectionObserver(([e]) => { button.hidden = !e.isIntersecting; }, { rootMargin: '0px 0px -25% 0px' }).observe(sk);
-    button.addEventListener('click', () => { on = !on; last = performance.now(); button.setAttribute('aria-pressed', on); view.style.transition = 'opacity 1.2s'; view.style.opacity = on ? 1 : 0; });
-  }
 }
 
 // Music: silent until someone presses play. The song and place carry over from page to page.
 {
   const bar = document.querySelector('.player');
   if (bar && window.Audio) {
-    const songs = JSON.parse(bar.dataset.songs), sound = new Audio(), name = bar.querySelector('p'), play = bar.querySelector('[data-do=play]');
+    const songs = JSON.parse(bar.dataset.songs), sound = new Audio(), play = bar.querySelector('[data-do=play]');
     let kept = {};
     try { kept = JSON.parse(sessionStorage.getItem('music')) || {}; } catch {}
     let i = songs[kept.i] ? kept.i : 0, at = kept.at || 0, wanted = false;
@@ -127,12 +122,11 @@ function rain(sk, page) {
     const show = () => {
       play.querySelector('path').setAttribute('d', wanted ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z');
       play.setAttribute('aria-label', wanted ? 'Pause music' : 'Play music');
-      name.textContent = wanted ? songs[i][1] : '';
     };
     const start = () => {
       if (!sound.src) { sound.src = songs[i][0]; if (at) sound.addEventListener('loadedmetadata', () => { sound.currentTime = at; at = 0; }, { once: true }); }
       wanted = true; show();
-      sound.play().then(keep, e => { if (e.name !== 'AbortError') { wanted = false; show(); if (e.name !== 'NotAllowedError') name.textContent = 'This song didn’t load'; } });
+      sound.play().then(keep, e => { if (e.name !== 'AbortError') { wanted = false; show(); } });
     };
     const move = by => { i = (i + by + songs.length) % songs.length; at = 0; sound.removeAttribute('src'); start(); };
     bar.addEventListener('click', e => {
