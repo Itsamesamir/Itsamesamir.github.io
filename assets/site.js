@@ -21,7 +21,7 @@ async function rain(sk, page) {
   load.src = new URL('raindrop-fx/raindrop-fx.js', import.meta.url); out.src = new URL('view.webp', import.meta.url);
   await Promise.all([new Promise((ok, no) => { load.onload = ok; load.onerror = no; document.head.append(load); }), out.decode(), document.fonts.ready]);
 
-  let W, H, D, most = 3.2e6, fx, plain, wordy, spare, letters, line;
+  let W, H, D, most = 1.8e6, fx, plain, wordy, spare, letters, line;
   const fit = () => { W = sk.clientWidth; H = sk.clientHeight; D = Math.min(2, devicePixelRatio || 1, Math.sqrt(most / (W * H))); return [Math.round(W * D), Math.round(H * D)]; };
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
   const write = (c, colour, which = page.children) => { // the words, exactly where the page has them
@@ -41,7 +41,9 @@ async function rain(sk, page) {
   const outside = (w, h, words) => {
     const [c, x] = sheet(w, h), k = Math.max(w / out.width, h / out.height);
     x.drawImage(out, (w - out.width * k) / 2, h - out.height * k, out.width * k, out.height * k);
-    x.fillStyle = 'rgb(222 227 224/.42)'; x.fillRect(0, 0, w, h);
+    const wash = x.createLinearGradient(0, 0, 0, h); // lighter low down, so the line reads over the trees
+    wash.addColorStop(.5, 'rgb(222 227 224/.16)'); wash.addColorStop(.85, 'rgb(222 227 224/.5)');
+    x.fillStyle = wash; x.fillRect(0, 0, w, h);
     if (words) write(x, '#000');
     return c;
   };
@@ -55,19 +57,32 @@ async function rain(sk, page) {
     R.mistBackground = fog;
     const stencil = (t, which) => {
       const [c, x] = sheet(w, h); x.fillRect(0, 0, w, h); write(x, '#fff', which);
-      t ||= new R.originalBackground.constructor(); t.setData(c); t.updateParameters(); return t;
+      t?.destroy(); t = new R.originalBackground.constructor(); t.setData(c); t.updateParameters(); return t; // a new one each time: a used one keeps its first size
     };
     letters = stencil(letters); line = stencil(line, [page.querySelector('.line')]);
   };
   const tune = () => { const wide = Math.min(1.45, Math.max(1, W / 800)), rate = 5e5 / (W * H); Object.assign(fx.options, {
     spawnSize: [34 * D * wide, 78 * D * wide], spawnInterval: [.3 * rate * wide, .7 * rate * wide], gravity: 700 * D, trailDistance: [18 * D, 30 * D], dropletSize: [8 * D * wide, 22 * D * wide], dropletsPerSeconds: 55 / rate,
   }); };
-  const tick = dt => {
-    for (const d of fx.simulator.raindrops) d.velocity.y = Math.max(d.velocity.y, -190 * D); // keep the runs slow and calm
-    fx.clock = (fx.clock || 0) + dt; fx.update({ dt, total: fx.clock });
+  // Water doesn't run straight: it clings, wavers, and is pulled towards drops already on the glass.
+  const steer = dt => {
+    const all = fx.simulator.raindrops, most = 190 * D;
+    for (const d of all) {
+      if (d.velocity.y > -4 * D) continue;
+      d.velocity.y = Math.max(d.velocity.y, -most);
+      if (!(d.turn > fx.clock)) { d.turn = fx.clock + .12 + Math.random() * .55; d.aim = (Math.random() - .5) * (Math.random() < .25 ? 2.4 : .8); }
+      let aim = d.aim, near = 75 * D;
+      for (const o of all) {
+        const x = o.pos.x - d.pos.x, y = d.pos.y - o.pos.y;
+        if (y > 0 && y < near && Math.abs(x) < 34 * D && o.parent !== d) { near = y; aim = Math.max(-1.3, Math.min(1.3, x / (y + 6 * D))); }
+      }
+      d.lean = (d.lean || 0) + (aim - (d.lean || 0)) * Math.min(1, dt * 6);
+      d.shifting = d.lean;
+    }
   };
+  const tick = dt => { steer(dt); fx.clock = (fx.clock || 0) + dt; fx.update({ dt, total: fx.clock }); };
   const soak = () => { // start with a window that has been rained on for a while
-    for (let i = 0; i < 500; i++) { fx.clock = (fx.clock || 0) + .03; fx.simulator.update({ dt: .03, total: fx.clock }); }
+    for (let i = 0; i < 500; i++) { steer(.03); fx.clock = (fx.clock || 0) + .03; fx.simulator.update({ dt: .03, total: fx.clock }); }
     fx.renderer.drawMist(fx.options.mistTime * .8);
     for (let i = 0; i < 12; i++) fx.renderer.drawDroplet({ dt: 1.5 });
     tick(.016);
@@ -79,14 +94,19 @@ async function rain(sk, page) {
       canvas: view, background: outside(view.width, view.height, false),
       motionInterval: [.4, 1.6], slipRate: .1, xShifting: [0, .05], evaporate: 6, colliderSize: 1,
       trailDropDensity: .16, trailDropSize: [.25, .45], velocitySpread: .28, spawnLimit: 700,
-      backgroundBlurSteps: 1, mistBlurStep: 4, mistColor: [.05, .055, .05, .8], mistTime: 14,
+      backgroundBlurSteps: 1, mistBlurStep: 3, mistColor: [.05, .055, .05, .52], mistTime: 14,
       refractBase: .35, refractScale: .55, raindropDiffuseLight: [.32, .33, .32], raindropShadowOffset: .72, raindropLightPos: [-.6, 1.2, 1.4, 0],
     });
   } catch { return; }
   tune(); await fx.renderer.loadAssets(); plain = fx.renderer.blurryBackground;
   const R = fx.renderer, scene = R.drawBackground.bind(R), ink = R.matrlMistCompose;
-  ink.shader.setPipelineStates({ depth: 519, zWrite: false }); // ALWAYS, so the words can go on top of the fog
-  const stamp = (t, alpha) => { ink.mistTex = t; ink.mistColor = new ink.mistColor.constructor(-1, -1, -1, alpha); R.renderer.blit(t, R.renderer.target, ink); };
+  // Clear the canvas where the letters are, so the page's own sharp text shows through; the drops then go on top.
+  const fogged = { depth: 519, zWrite: false, blendRGB: [770, 771], blendAlpha: [1, 771] }, cut = { ...fogged, blendRGB: [0, 771], blendAlpha: [0, 771] };
+  ink.shader.setPipelineStates(fogged);
+  const stamp = (t, alpha) => {
+    ink.mistTex = t; ink.mistColor = new ink.mistColor.constructor(0, 0, 0, alpha);
+    ink.shader.setPipelineStates(cut); R.renderer.blit(t, R.renderer.target, ink); ink.shader.setPipelineStates(fogged);
+  };
   R.drawBackground = () => { R.blurryBackground = plain; scene(); R.blurryBackground = wordy; stamp(letters, 1); };
   const all = R.render.bind(R);
   R.render = (...a) => { all(...a); stamp(line, .8); }; // the small line shows through the drops, so it always reads
@@ -107,7 +127,7 @@ async function rain(sk, page) {
     const now = performance.now(), gap = now - last; last = now;
     if (busy) return;
     tick(Math.min(.034, gap / 1000));
-    if (gap < 250 && ++seen > 30) { // too heavy for this device: draw fewer pixels, and hold still if that isn't enough
+    if (gap < 250 && ++seen > 90) { // too heavy for this device: draw fewer pixels, and hold still if that isn't enough
       slow += (gap - slow) * .05;
       if (slow > 90 && most <= 1e6) busy = true;
       else if (slow > 45 && most > 1e6) { most = Math.min(most, W * H * D * D) * .5; slow = seen = 0; again(); }
@@ -119,7 +139,7 @@ async function rain(sk, page) {
 {
   const bar = document.querySelector('.player');
   if (bar && window.Audio) {
-    const songs = JSON.parse(bar.dataset.songs), sound = new Audio(), play = bar.querySelector('[data-do=play]'), seek = bar.querySelector('input'), time = bar.querySelector('time');
+    const songs = JSON.parse(bar.dataset.songs), sound = new Audio(), play = bar.querySelector('[data-do=play]'), seek = bar.querySelector('input'), time = bar.querySelector('time'), name = bar.querySelector('b');
     let kept = {};
     try { kept = JSON.parse(sessionStorage.getItem('music')) || {}; } catch {}
     let i = songs[kept.i] ? kept.i : 0, at = kept.at || 0, wanted = false;
@@ -129,7 +149,7 @@ async function rain(sk, page) {
     const tell = () => { // where the song is
       const all = sound.duration || songs[i][1], now = sound.src && sound.readyState ? sound.currentTime : at;
       seek.max = Math.floor(all); seek.value = now; seek.style.setProperty('--at', now / all * 100 + '%');
-      seek.setAttribute('aria-valuetext', `${clock(now)} of ${clock(all)}`); time.textContent = `${clock(now)} / ${clock(all)}`;
+      seek.setAttribute('aria-valuetext', `${clock(now)} of ${clock(all)}`); time.textContent = `${clock(now)} / ${clock(all)}`; name.textContent = songs[i][2];
     };
     const show = () => {
       bar.classList.toggle('on', wanted); tell();
@@ -154,9 +174,31 @@ async function rain(sk, page) {
     sound.addEventListener('pause', () => { if (wanted && !sound.ended && sound.src) { wanted = false; show(); } });
     addEventListener('pagehide', keep);
     bar.hidden = false; show();
-    // A full card over the opening screen, folded to one row once you read on
+    // A full card over the opening screen, one row once you read on. Point at it, tap the bars or tab to it to open it again.
     const open = document.querySelector('.open');
-    if (open) new IntersectionObserver(([e]) => bar.classList.toggle('full', e.intersectionRatio > .7), { threshold: [.7] }).observe(open);
+    let home = false, held = false;
+    const fold = () => { bar.classList.toggle('full', home || held); tint(); };
+    const tint = () => { // light or dark glass, by what is behind it
+      const b = bar.getBoundingClientRect(), seen = [.1, .5, .9].map(k => {
+        for (const el of document.elementsFromPoint(b.left + 12, b.top + b.height * k)) {
+          const c = !bar.contains(el) && getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+          if (c && (c[3] ?? 1) > .3) return +c[0] < 90;
+        }
+        return false;
+      });
+      bar.classList.toggle('dark', seen.every(Boolean)); bar.classList.toggle('mixed', seen.some(Boolean) && !seen.every(Boolean));
+    };
+    const hold = on => { if (held !== on) { held = on; fold(); setTimeout(tint, 700); } };
+    if (open) new IntersectionObserver(([e]) => { home = e.intersectionRatio > .7; fold(); }, { threshold: [.7] }).observe(open);
+    bar.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(true); });
+    bar.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hold(false); });
+    bar.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) hold(true); });
+    bar.addEventListener('focusout', e => { if (!bar.contains(e.relatedTarget) && !bar.matches(':hover')) hold(false); });
+    let touch = false;
+    document.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; if (touch && !bar.contains(e.target)) hold(false); });
+    bar.addEventListener('click', e => { if (touch && !e.target.closest('button,input')) hold(!held); });
+    let due = 0;
+    addEventListener('scroll', () => { due ||= requestAnimationFrame(() => { due = 0; tint(); }); }, { passive: true }); fold();
     if (kept.on) start(); // browsers may refuse until the next press, and then it shows as paused
   }
 }
