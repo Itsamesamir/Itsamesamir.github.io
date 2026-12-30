@@ -256,6 +256,22 @@ for (const link of all('[data-sheet]')) {
   sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('.x')) close(); });
 }
 
+// Contact form: send without leaving the page, so nothing typed is lost if the form service can't be reached
+{
+  const form = document.querySelector('.contact form');
+  form?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const go = form.querySelector('button'), bad = form.querySelector('.sent'), label = go.textContent;
+    go.disabled = true; go.textContent = 'Sending…'; bad.hidden = true;
+    try {
+      const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+      if (!r.ok || !(await r.json()).success) throw 0;
+      form.reset(); location.href = 'thanks.html';
+    } catch { bad.hidden = false; }
+    go.disabled = false; go.textContent = label;
+  });
+}
+
 // Career: the sun crosses the slabs as you scroll past them
 {
   const wall = document.querySelector('.career');
