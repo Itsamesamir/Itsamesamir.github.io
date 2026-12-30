@@ -52,6 +52,11 @@ section,.pad{padding-inline:var(--pad)}
 .rain{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.6s}
 .wet .rain{opacity:1}
 
+/* The mist on a first visit. It clears by itself if the script never arrives */
+.mist,.misted body::before{content:"";position:fixed;inset:0;z-index:50;width:100%;height:100%}
+.misted body::before{background:#dfe4e1;animation:clear .6s 4s forwards}
+@keyframes clear{to{opacity:0;visibility:hidden}}
+
 /* Projects: a list of names. Each opens on a sheet of glass */
 .list{padding-block:var(--gap)}
 .list h2{margin-bottom:clamp(1.5rem,4vw,3rem)}

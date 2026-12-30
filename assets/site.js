@@ -203,10 +203,38 @@ async function rain(sk, page) {
   }
 }
 
+// First visit: the window is misted over, and a hand wipes it clear. A click or key skips it.
+function wipe() {
+  const v = document.createElement('canvas'), g = v.getContext('2d'), W = innerWidth, H = innerHeight, D = Math.min(1.5, devicePixelRatio || 1);
+  v.className = 'mist'; v.setAttribute('aria-hidden', 'true'); v.width = W * D; v.height = H * D;
+  g.scale(D, D); g.fillStyle = '#dfe4e1'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out';
+  document.body.append(v); root.classList.remove('misted');
+  const r = Math.max(H * .17, W * .13), rows = Math.ceil(H / (r * 1.25)) + 1;
+  const hand = u => {
+    const y = u * rows, row = Math.min(rows - 1, Math.floor(y)), f = y - row, x = (1 - Math.cos(f * Math.PI)) / 2;
+    return [(row % 2 ? 1 - x : x) * (W + r) - r / 2, (row + f * .9) * r * 1.25 - r * .1 + Math.sin(f * 5) * r * .12];
+  };
+  let at = 0, t0;
+  const end = () => { v.remove(); removeEventListener('pointerdown', end); removeEventListener('keydown', end); };
+  addEventListener('pointerdown', end); addEventListener('keydown', end);
+  requestAnimationFrame(function step(now) {
+    if (!v.isConnected) return;
+    t0 ??= now;
+    const t = Math.min(1, (now - t0) / 1900), k = (1 - Math.cos(Math.min(1, Math.max(0, (t - .08) / .82)) * Math.PI)) / 2;
+    for (; at < k; at += .0016) {
+      const [x, y] = hand(at), p = g.createRadialGradient(x, y, r * .35, x, y, r);
+      p.addColorStop(0, 'rgb(0 0 0/.5)'); p.addColorStop(1, 'rgb(0 0 0/0)'); g.fillStyle = p; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    v.style.opacity = Math.min(1, (1 - t) / .16);
+    t < 1 ? requestAnimationFrame(step) : end();
+  });
+}
+
 // Opening screen: a window on a wet day
 {
   const sk = document.querySelector('.open');
-  if (sk) rain(sk, sk.querySelector('.sheet1')).catch(() => {});
+  const ready = sk && rain(sk, sk.querySelector('.sheet1')).catch(() => {});
+  if (root.classList.contains('misted')) Promise.race([ready, new Promise(ok => setTimeout(ok, 1200))]).then(wipe);
 }
 
 // Projects: the names are links to full pages, and open on a sheet of glass first
