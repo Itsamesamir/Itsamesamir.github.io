@@ -45,7 +45,7 @@ section,.pad{padding-inline:var(--pad)}
 
 /* Opening screen: a window. The canvas draws the view, the words and the rain once it is ready; until then, a still view */
 .open{position:relative;overflow:hidden;background-color:var(--wall);margin-top:-3.5rem;height:max(100svh,40rem);max-height:66rem;padding:0;user-select:none;-webkit-user-select:none}
-.sheet1{position:absolute;inset:0;padding:clamp(5rem,11vh,8rem) var(--pad) clamp(1.5rem,4vw,3rem);display:flex;flex-direction:column;justify-content:space-between;gap:2rem;background:linear-gradient(rgb(222 227 224/.2) 50%,rgb(222 227 224/.5) 85%),url(view-soft.webp) 50% 100%/cover var(--wall)}
+.sheet1{position:absolute;inset:0;padding:clamp(6rem,21vh,13rem) var(--pad) clamp(1.5rem,4vw,3rem);display:flex;flex-direction:column;justify-content:space-between;gap:2rem;background:linear-gradient(rgb(222 227 224/.2) 50%,rgb(222 227 224/.5) 85%),url(view-soft.webp) 50% 100%/cover var(--wall)}
 .sheet1 .huge{font-size:clamp(3.5rem,min(11.2vw,19vh),11rem)}
 .sheet1 .huge{text-wrap:wrap}
 .line{font-family:var(--serif);font-size:clamp(1.95rem,4.2vw,4rem);line-height:1.1;letter-spacing:-.022em;max-width:14em;width:fit-content;text-wrap:balance}
@@ -248,7 +248,7 @@ figcaption{margin-top:.8rem;color:var(--soft);max-width:44em}
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.9s;animation-timing-function:cubic-bezier(.22,.7,.2,1)}
 @media(max-width:52rem){
   
-  .open{min-height:36rem}.sheet1{padding-bottom:13.5rem}.sheet1 .huge{font-size:clamp(3.4rem,20vw,9rem)}.names a,.next strong{font-size:clamp(2.6rem,12.5vw,6rem)}
+  .open{min-height:36rem}.sheet1{padding-top:clamp(5.5rem,17vh,10rem);padding-bottom:13.5rem}.sheet1 .huge{font-size:clamp(3.4rem,20vw,9rem)}.names a,.next strong{font-size:clamp(2.6rem,12.5vw,6rem)}
   .pair,.contact,.try,.calls li{grid-template-columns:minmax(0,1fr)}
   .facts{grid-template-columns:minmax(0,1fr);gap:1rem}
   .slab{grid-column:1/12}.s2,.s4{grid-column:2/13}.s3{grid-column:1/11}.s4{margin-top:1.5rem;z-index:2}.s5{grid-column:1/13}.s3{padding-bottom:3rem}.s4{padding-bottom:5rem}
