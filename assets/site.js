@@ -11,24 +11,23 @@ const each = (el, frame) => {
   new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) loop(); }).observe(el);
 };
 
-// Rain on the window. Each drop is a small lens: it shows the page behind it upside down, as real drops do.
-function rain(sk, page) {
-  const view = document.createElement('canvas'), g = view.getContext('2d');
-  const still = document.createElement('canvas'), s = still.getContext('2d'); // drops that are not moving, drawn once
-  const scene = document.createElement('canvas'), c = scene.getContext('2d'); // the page as the drops see it
-  view.className = 'rain'; view.setAttribute('aria-hidden', 'true'); sk.append(view);
-  const any = (a, b) => a + Math.random() * (b - a), D = Math.min(2, devicePixelRatio || 1);
-  let W, H, drops = [], falling = [], last = 0, next = 0, words;
+// Rain on the window, drawn by raindrop-fx (see assets/raindrop-fx). The outside view and the words are painted
+// into one picture for it, so each drop bends both. Without WebGL2 the page keeps its plain text on a still view.
+async function rain(sk, page) {
+  const view = document.createElement('canvas'), out = new Image();
+  view.className = 'rain'; view.setAttribute('aria-hidden', 'true');
+  if (!window.WebGL2RenderingContext) return;
+  const load = document.createElement('script');
+  load.src = new URL('raindrop-fx/raindrop-fx.js', import.meta.url); out.src = new URL('view.webp', import.meta.url);
+  await Promise.all([new Promise((ok, no) => { load.onload = ok; load.onerror = no; document.head.append(load); }), out.decode(), document.fonts.ready]);
 
-  const paint = () => {
-    scene.width = W; scene.height = H;
-    const sky = c.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#f1f4f2'); sky.addColorStop(.55, '#c3c7c3'); sky.addColorStop(1, '#8d938f');
-    c.fillStyle = sky; c.fillRect(0, 0, W, H); c.fillStyle = '#000';
+  let W, H, D, most = 3.2e6, fx, plain, wordy, spare, letters, line;
+  const fit = () => { W = sk.clientWidth; H = sk.clientHeight; D = Math.min(2, devicePixelRatio || 1, Math.sqrt(most / (W * H))); return [Math.round(W * D), Math.round(H * D)]; };
+  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const write = (c, colour, which = page.children) => { // the words, exactly where the page has them
     const box = sk.getBoundingClientRect(), r = document.createRange();
-    const w = page.querySelector('.line').getBoundingClientRect();
-    words = { top: w.top - box.top, bottom: w.bottom - box.top, right: w.right - box.left }; // bigger drops don't settle on the small text
-    for (const el of page.children) {
+    c.setTransform(D, 0, 0, D, 0, 0); c.fillStyle = colour;
+    for (const el of which) {
       const css = getComputedStyle(el), text = el.firstChild;
       c.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
       const up = c.measureText('x').fontBoundingBoxAscent;
@@ -39,73 +38,80 @@ function rain(sk, page) {
       }
     }
   };
-  const shape = (x, d) => {
-    const { r, k, j } = d, h = r * k;
-    x.beginPath(); x.moveTo(d.x, d.y - h * 1.12);
-    x.bezierCurveTo(d.x + r * (.62 + j), d.y - h * 1.05, d.x + r * 1.05, d.y - h * .2, d.x + r, d.y + h * .22);
-    x.bezierCurveTo(d.x + r * .95, d.y + h * .82, d.x + r * .5, d.y + h, d.x, d.y + h);
-    x.bezierCurveTo(d.x - r * .5, d.y + h, d.x - r * .95, d.y + h * .82, d.x - r, d.y + h * .22);
-    x.bezierCurveTo(d.x - r * 1.05, d.y - h * .2, d.x - r * (.62 - j), d.y - h * 1.05, d.x, d.y - h * 1.12);
+  const outside = (w, h, words) => {
+    const [c, x] = sheet(w, h), k = Math.max(w / out.width, h / out.height);
+    x.drawImage(out, (w - out.width * k) / 2, h - out.height * k, out.width * k, out.height * k);
+    x.fillStyle = 'rgb(222 227 224/.42)'; x.fillRect(0, 0, w, h);
+    if (words) write(x, '#000');
+    return c;
   };
-  const draw = (x, d) => {
-    const { r, k } = d, h = r * k;
-    if (r < 2.2) { x.fillStyle = 'rgb(255 255 255/.55)'; x.beginPath(); x.arc(d.x, d.y, r, 0, 7); x.fill(); x.fillStyle = 'rgb(20 30 26/.4)'; x.beginPath(); x.arc(d.x, d.y - r * .35, r * .6, 0, 7); x.fill(); return; }
-    x.save(); x.translate(r * .12, r * .3); shape(x, d); x.fillStyle = 'rgb(0 0 0/.2)'; x.fill(); x.restore();
-    x.save(); shape(x, d); x.clip();
-    const w = Math.min(W, r * 9 + 40), v = Math.min(H, w * k), l = Math.max(0, Math.min(W - w, d.x - w / 2)), t = Math.max(0, Math.min(H - v, d.y - v / 2));
-    x.translate(d.x, d.y); x.scale(-1, -1); x.drawImage(scene, l, t, w, v, -r * 1.1, -h * 1.15, r * 2.2, h * 2.3); x.scale(-1, -1);
-    const f = x.createLinearGradient(0, -h * 1.1, 0, h);
-    f.addColorStop(0, 'rgb(16 26 22/.62)'); f.addColorStop(.45, 'rgb(16 26 22/.1)'); f.addColorStop(.75, 'rgb(255 255 255/.12)'); f.addColorStop(1, 'rgb(255 255 255/.75)');
-    x.fillStyle = f; x.fillRect(-r * 1.2, -h * 1.2, r * 2.4, h * 2.4);
-    x.fillStyle = 'rgb(255 255 255/.9)'; x.beginPath(); x.ellipse(-r * .34, -h * .5, r * .15, h * .2, .35, 0, 7); x.fill();
-    x.restore();
-    shape(x, d); x.strokeStyle = 'rgb(10 20 16/.32)'; x.lineWidth = Math.min(1, r * .08); x.stroke();
+  // Fog and the window itself use the view alone; the drops look through a copy that has the words on it.
+  const dress = async () => {
+    const R = fx.renderer, w = view.width, h = view.height, copy = () => new plain.constructor(w, h, false);
+    R.blurryBackground = plain; await fx.setBackground(outside(w, h, false));
+    const fog = R.mistBackground;
+    wordy?.destroy(); spare?.destroy(); wordy = copy(); spare = copy();
+    R.blurryBackground = wordy; R.mistBackground = spare; await fx.setBackground(outside(w, h, true));
+    R.mistBackground = fog;
+    const stencil = (t, which) => {
+      const [c, x] = sheet(w, h); x.fillRect(0, 0, w, h); write(x, '#fff', which);
+      t ||= new R.originalBackground.constructor(); t.setData(c); t.updateParameters(); return t;
+    };
+    letters = stencil(letters); line = stencil(line, [page.querySelector('.line')]);
   };
-  const make = (x, y, r) => ({ x, y, r, k: any(1, 1.22), j: any(-.14, .14) });
-  const free = (x, y, r) => drops.every(d => Math.hypot(d.x - x, d.y - y) > d.r * 1.3 + r * 1.3);
-  const settle = d => { drops.push(d); draw(s, d); };
-  const wipe = d => { s.save(); s.globalCompositeOperation = 'destination-out'; s.beginPath(); s.ellipse(d.x, d.y + d.r * .1, d.r * 1.35 + 1, d.r * d.k * 1.35 + 1.5, 0, 0, 7); s.fill(); s.restore(); };
-  const scatter = n => { for (let i = 0; i < n; i++) { const x = any(0, W), y = any(0, H), r = 1.2 + 13 * Math.random() ** 4.5; if (free(x, y, r) && !(r > 2.5 && y > words.top - 8 && y < words.bottom + 8 && x < words.right + 8)) settle(make(x, y, r)); } };
-  const show = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, view.width, view.height); g.drawImage(still, 0, 0); g.setTransform(D, 0, 0, D, 0, 0); for (const d of falling) draw(g, d); };
-  const cap = () => Math.min(420, W * H / 2600);
+  const tune = () => { const wide = Math.min(1.45, Math.max(1, W / 800)), rate = 5e5 / (W * H); Object.assign(fx.options, {
+    spawnSize: [34 * D * wide, 78 * D * wide], spawnInterval: [.3 * rate * wide, .7 * rate * wide], gravity: 700 * D, trailDistance: [18 * D, 30 * D], dropletSize: [8 * D * wide, 22 * D * wide], dropletsPerSeconds: 55 / rate,
+  }); };
+  const tick = dt => {
+    for (const d of fx.simulator.raindrops) d.velocity.y = Math.max(d.velocity.y, -190 * D); // keep the runs slow and calm
+    fx.clock = (fx.clock || 0) + dt; fx.update({ dt, total: fx.clock });
+  };
+  const soak = () => { // start with a window that has been rained on for a while
+    for (let i = 0; i < 500; i++) { fx.clock = (fx.clock || 0) + .03; fx.simulator.update({ dt: .03, total: fx.clock }); }
+    fx.renderer.drawMist(fx.options.mistTime * .8);
+    for (let i = 0; i < 12; i++) fx.renderer.drawDroplet({ dt: 1.5 });
+    tick(.016);
+  };
 
-  const size = () => {
-    if (W === sk.clientWidth && H === sk.clientHeight) return;
-    W = sk.clientWidth; H = sk.clientHeight;
-    for (const x of [view, still]) { x.width = W * D; x.height = H * D; }
-    s.setTransform(D, 0, 0, D, 0, 0);
-    drops = []; falling = []; paint(); scatter(cap()); show();
+  [view.width, view.height] = fit();
+  try {
+    fx = new RaindropFX({
+      canvas: view, background: outside(view.width, view.height, false),
+      motionInterval: [.4, 1.6], slipRate: .1, xShifting: [0, .05], evaporate: 6, colliderSize: 1,
+      trailDropDensity: .16, trailDropSize: [.25, .45], velocitySpread: .28, spawnLimit: 700,
+      backgroundBlurSteps: 1, mistBlurStep: 4, mistColor: [.05, .055, .05, .8], mistTime: 14,
+      refractBase: .35, refractScale: .55, raindropDiffuseLight: [.32, .33, .32], raindropShadowOffset: .72, raindropLightPos: [-.6, 1.2, 1.4, 0],
+    });
+  } catch { return; }
+  tune(); await fx.renderer.loadAssets(); plain = fx.renderer.blurryBackground;
+  const R = fx.renderer, scene = R.drawBackground.bind(R), ink = R.matrlMistCompose;
+  ink.shader.setPipelineStates({ depth: 519, zWrite: false }); // ALWAYS, so the words can go on top of the fog
+  const stamp = (t, alpha) => { ink.mistTex = t; ink.mistColor = new ink.mistColor.constructor(-1, -1, -1, alpha); R.renderer.blit(t, R.renderer.target, ink); };
+  R.drawBackground = () => { R.blurryBackground = plain; scene(); R.blurryBackground = wordy; stamp(letters, 1); };
+  const all = R.render.bind(R);
+  R.render = (...a) => { all(...a); stamp(line, .8); }; // the small line shows through the drops, so it always reads
+  await dress(); soak();
+  sk.append(view); requestAnimationFrame(() => sk.classList.add('wet'));
+
+  const again = async () => {
+    const [w, h] = fit(); view.width = w; view.height = h;
+    R.blurryBackground = plain; fx.resize(w, h); tune();
+    fx.simulator.raindrops = []; fx.simulator.grid = []; fx.simulator.resize();
+    busy = true; await dress(); soak(); busy = false;
   };
-  const step = now => {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (now > next && falling.length < (W > 832 ? 5 : 3)) {
-      next = now + any(1400, 3600);
-      const big = drops.filter(d => d.r > 6 && d.y < H * .7), d = big.length && Math.random() < .6 ? big[Math.floor(any(0, big.length))] : null;
-      if (d) { drops.splice(drops.indexOf(d), 1); wipe(d); }
-      falling.push({ ...(d || make(any(.03, .97) * W, -14, any(7, 11))), v: 0, to: any(30, 70), turn: 0, left: 0 });
-      scatter(8);
+  let busy = false, late = 0, last = 0, slow = 0, seen = 0;
+  addEventListener('resize', () => { clearTimeout(late); late = setTimeout(() => { if (W !== sk.clientWidth || H !== sk.clientHeight) again(); }, 200); });
+  view.addEventListener('webglcontextlost', () => { sk.classList.remove('wet'); view.remove(); });
+  if (calm.matches) return;
+  each(sk, () => {
+    const now = performance.now(), gap = now - last; last = now;
+    if (busy) return;
+    tick(Math.min(.034, gap / 1000));
+    if (gap < 250 && ++seen > 30) { // too heavy for this device: draw fewer pixels, and hold still if that isn't enough
+      slow += (gap - slow) * .05;
+      if (slow > 90 && most <= 1e6) busy = true;
+      else if (slow > 45 && most > 1e6) { most = Math.min(most, W * H * D * D) * .5; slow = seen = 0; again(); }
     }
-    for (const f of falling) {
-      if (now > f.turn) { f.turn = now + any(500, 1800); f.to = Math.random() < .3 ? any(3, 10) : any(35, 95); f.lean = any(-.09, .09); }
-      f.v += (f.to - f.v) * dt * 1.8; f.k += (1.12 + f.v / 210 - f.k) * dt * 3;
-      const go = f.v * dt; f.y += go; f.x += go * f.lean; f.left -= go;
-      for (let i = drops.length; i--;) { // gather the drops in the way
-        const d = drops[i];
-        if (Math.abs(d.x - f.x) < f.r + d.r * .7 && Math.abs(d.y - f.y) < f.r * f.k + d.r) { drops.splice(i, 1); wipe(d); f.r = Math.min(13, Math.cbrt(f.r ** 3 + d.r ** 3)); f.v += d.r * 1.2; }
-      }
-      if (f.left < 0) { // leave a thin trail behind
-        f.left = any(7, 26); const r = any(.8, f.r * .24), y = f.y - f.r * f.k * 1.2 - r * 2;
-        if (y > 0) settle(make(f.x + any(-.3, .3) * f.r, y, r));
-        f.r = Math.max(5, f.r - .05);
-      }
-    }
-    falling = falling.filter(f => f.y < H + 30);
-    while (drops.length > cap() * 1.15) wipe(drops.splice(drops.findIndex(d => d.r < 3), 1)[0]);
-    show();
-  };
-  document.fonts.ready.then(() => {
-    size(); addEventListener('resize', size);
-    if (!calm.matches) each(sk, () => { step(performance.now()); });
   });
 }
 
@@ -113,13 +119,20 @@ function rain(sk, page) {
 {
   const bar = document.querySelector('.player');
   if (bar && window.Audio) {
-    const songs = JSON.parse(bar.dataset.songs), sound = new Audio(), play = bar.querySelector('[data-do=play]');
+    const songs = JSON.parse(bar.dataset.songs), sound = new Audio(), play = bar.querySelector('[data-do=play]'), seek = bar.querySelector('input'), time = bar.querySelector('time');
     let kept = {};
     try { kept = JSON.parse(sessionStorage.getItem('music')) || {}; } catch {}
     let i = songs[kept.i] ? kept.i : 0, at = kept.at || 0, wanted = false;
     sound.preload = 'none';
     const keep = () => { try { sessionStorage.setItem('music', JSON.stringify({ i, at: sound.src ? sound.currentTime || at : at, on: wanted })); } catch {} };
+    const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const tell = () => { // where the song is
+      const all = sound.duration || songs[i][1], now = sound.src && sound.readyState ? sound.currentTime : at;
+      seek.max = Math.floor(all); seek.value = now; seek.style.setProperty('--at', now / all * 100 + '%');
+      seek.setAttribute('aria-valuetext', `${clock(now)} of ${clock(all)}`); time.textContent = `${clock(now)} / ${clock(all)}`;
+    };
     const show = () => {
+      bar.classList.toggle('on', wanted); tell();
       play.querySelector('path').setAttribute('d', wanted ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z');
       play.setAttribute('aria-label', wanted ? 'Pause music' : 'Play music');
     };
@@ -133,54 +146,25 @@ function rain(sk, page) {
       const what = e.target.closest('button')?.dataset.do;
       if (what === 'play') wanted ? (wanted = false, sound.pause(), show(), keep()) : start();
       if (what === 'next') move(1);
-      if (what === 'back') sound.currentTime > 4 ? sound.currentTime = 0 : move(-1);
+      if (what === 'back') sound.currentTime > 4 ? (sound.currentTime = 0, tell()) : move(-1);
     });
+    seek.addEventListener('input', () => { if (sound.readyState) sound.currentTime = +seek.value; else at = +seek.value; tell(); keep(); });
+    for (const n of ['timeupdate', 'loadedmetadata', 'seeked']) sound.addEventListener(n, tell);
     sound.addEventListener('ended', () => move(1));
     sound.addEventListener('pause', () => { if (wanted && !sound.ended && sound.src) { wanted = false; show(); } });
     addEventListener('pagehide', keep);
-    bar.hidden = false;
+    bar.hidden = false; show();
+    // A full card over the opening screen, folded to one row once you read on
+    const open = document.querySelector('.open');
+    if (open) new IntersectionObserver(([e]) => bar.classList.toggle('full', e.intersectionRatio > .7), { threshold: [.7] }).observe(open);
     if (kept.on) start(); // browsers may refuse until the next press, and then it shows as paused
   }
 }
 
-// Opening screen: a pane of glass holding an enlarged copy of the page behind it
+// Opening screen: a window on a wet day
 {
   const sk = document.querySelector('.open');
-  if (sk) {
-    const pane = sk.querySelector('.pane'), page = sk.querySelector('.sheet1');
-    for (const kind of ['', 'fringe']) {
-      const copy = page.cloneNode(true);
-      copy.inert = true; if (kind) copy.classList.add(kind);
-      all('h1', copy).forEach(h => { const p = document.createElement('p'); p.className = h.className; p.innerHTML = h.innerHTML; h.replaceWith(p); });
-      pane.append(copy);
-    }
-    let x, y, tx, ty, grab = null, moved = false, ease = .022;
-    const size = () => {
-      const W = sk.clientWidth, H = sk.clientHeight;
-      pane.style.setProperty('--W', W + 'px'); pane.style.setProperty('--H', H + 'px');
-      if (!moved) { // rest over the last letters of the name, between two lines, so the whole name still reads
-        const h1 = page.querySelector('h1'), text = h1.firstChild, end = document.createRange();
-        end.setStart(text, text.length - 3); end.setEnd(text, text.length);
-        const b = end.getBoundingClientRect(), box = sk.getBoundingClientRect();
-        tx = b.left - box.left - 1; ty = (b.top + b.bottom) / 2 - box.top - parseFloat(getComputedStyle(h1).fontSize) * .62;
-      }
-      if (x === undefined) { x = calm.matches ? tx : -pane.offsetWidth; y = calm.matches ? ty : H * .12; }
-    };
-    size(); document.fonts.ready.then(size);
-    addEventListener('resize', size);
-    each(sk, () => {
-      x += (tx - x) * ease; y += (ty - y) * ease;
-      pane.style.setProperty('--x', x.toFixed(2) + 'px'); pane.style.setProperty('--y', y.toFixed(2) + 'px');
-    });
-    pane.addEventListener('pointerdown', e => { grab = [e.clientX - x, e.clientY - y]; tx = x; ty = y; moved = true; ease = .07; pane.setPointerCapture(e.pointerId); });
-    pane.addEventListener('pointermove', e => {
-      if (!grab) return;
-      tx = Math.max(-80, Math.min(sk.clientWidth - 80, e.clientX - grab[0]));
-      ty = Math.max(-80, Math.min(sk.clientHeight - 80, e.clientY - grab[1]));
-    });
-    for (const n of ['pointerup', 'pointercancel']) pane.addEventListener(n, () => { grab = null; });
-    rain(sk, page);
-  }
+  if (sk) rain(sk, sk.querySelector('.sheet1')).catch(() => {});
 }
 
 // Projects: the names are links to full pages, and open on a sheet of glass first
