@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Pokémon card marketplace, a case study by Ahamed Samir Sarker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A marketplace for creating, selling and auctioning digital Pokémon cards, with the smart contracts behind it.">
+<meta name="theme-color" content="#cfd1ce">
+<link rel="canonical" href="https://itsamesamir.github.io/pokemon.html">
+<meta property="og:title" content="Pokémon card marketplace, a case study by Ahamed Samir Sarker">
+<meta property="og:description" content="A marketplace for creating, selling and auctioning digital Pokémon cards, with the smart contracts behind it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://itsamesamir.github.io/pokemon.html">
+<meta property="og:image" content="https://itsamesamir.github.io/assets/share.jpg">
+<meta property="og:image:alt" content="Ahamed Samir Sarker. Somewhere between the client and the code">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/stix.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="assets/site.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="name" href="index.html">Ahamed Samir Sarker</a><nav aria-label="Main" style="display:flex"><a href="index.html#career">Career</a><a href="index.html#about" class="opt">How I work</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav></header>
+<main id="main">
+<div class="head noise"><h1 class="huge" style="view-transition-name:pokemon">Pokémon card marketplace</h1><p class="say">Create, sell and auction digital cards.</p><p class="say">A university project on decentralised finance. You connect a wallet, make a card or buy one, and the rules of each sale are kept by code that neither side can change.</p><div class="actions"><a class="button" href="https://github.com/Itsamesamir/pokemon-nft-marketplace">See the code on GitHub</a></div>
+<dl class="facts"><div><dt>My part</dt><dd>Most of the front end, the auctions, deployment and the security tests, in a team of two. V0 and ChatGPT helped with some of the code</dd></div><div><dt>When</dt><dd>February 2025</dd></div><div><dt>Status</dt><dd>Finished. It ran on a test network, never with real money</dd></div></dl></div>
+<section class="try"><div><h2>Try a sale</h2><p>Sell the same card both ways. In the auction, keep bidding and see who holds the money at each step. The card and the bidders are made up.</p></div><div class="demo" data-demo="market"><fieldset class="seg"><legend class="hide">How the card is sold</legend><label><input type="radio" name="sale" value="fixed">Fixed price</label><label><input type="radio" name="sale" value="auction" checked>Auction</label></fieldset><div class="sale"><div class="card" aria-hidden="true"><i></i><b>Sample card</b><span>Verified, one of one</span></div><dl><div><dt>Owner</dt><dd data-owner>The seller</dd></div><div><dt data-label>Highest bid</dt><dd data-price>None yet</dd></div><div><dt>Seller has received</dt><dd data-paid>Nothing yet</dd></div></dl></div><div class="actions"><button class="button" type="button" data-act="bid">Bid 0.05</button><button class="button line" type="button" data-act="end">End the auction</button></div><p class="said" aria-live="polite">A card can be sold at a fixed price, or to whoever has bid the most when the auction ends.</p></div></section>
+<div class="body">
+<section class="pair" style="padding:0"><h2>The problem</h2><div><p>Two strangers trading a card have to trust each other twice: that the card is real, and that the other person will pay.</p><p>The marketplace takes both off their hands. It records which cards are verified, and it moves the card and the money together.</p></div></section>
+<section class="pair" style="padding:0"><h2>How it works</h2><div><ul class="calls"><li><div><h3>Two kinds of card</h3><p>A verified card uses the ID of a real Pokémon card, checked against a public card database, and each ID can only be used once. A custom card can be anything you like, and is never shown as verified.</p></div></li><li><div><h3>Two ways to sell</h3><p>At a fixed price, the first person to pay it gets the card. In an auction, the seller sets a starting price and how long it runs.</p></div></li><li><div><h3>Nobody is left out of pocket</h3><p>When someone is outbid, their money goes back to them in the same step. The seller is paid when the card changes hands.</p></div></li><li><div><h3>A bid is a promise on both sides</h3><p>A seller can withdraw a card until the first bid arrives. After that, the auction has to finish.</p></div></li></ul></div></section>
+<section class="pair" style="padding:0"><h2>Keeping it safe</h2><div><p>Contracts like these can be tricked into paying out twice. I wrote a contract that attacks ours in exactly that way, and used it in the tests to show that the attack fails.</p><p>There is also a pause switch, so everything can be stopped if something goes wrong.</p></div></section>
+<section class="pair" style="padding:0"><h2>Making it usable</h2><div><p>I built the pages for browsing, filtering, creating and selling cards, for phones as well as computers. A card’s page changes with its state: for sale, in an auction, or yours.</p><p>When a transaction fails, the page explains why in words instead of showing the raw error.</p></div></section>
+</div>
+<a class="next noise" href="book-genres.html">Next project<strong class="huge" style="view-transition-name:book-genres">Book genre network</strong></a>
+</main>
+<div class="player glass" role="region" aria-label="Music" data-songs='[["assets/music/first-snow.mp3", "First Snow"], ["assets/music/fire-place.mp3", "Fire Place"], ["assets/music/winter-blues.mp3", "Winter Blues"]]' hidden><button type="button" data-do="rain" aria-label="Rain" aria-pressed="true" title="Rain on or off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.7a6.5 6.5 0 0 0 13 0C18.500 10.600 15 7 12 2.500z"/></svg></button><button type="button" data-do="back" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3v7l11-7v16L8 13v7H5z"/></svg></button><button type="button" data-do="play" aria-label="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button type="button" data-do="next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-3v7L5 4v16l11-7v7h3z"/></svg></button><p aria-live="polite"></p></div>
+<footer class="foot pad"><b>Ahamed Samir Sarker</b>
+<a href="friction.html">Friction</a>
+<a href="circle.html">Circle</a>
+<a href="care-quality.html">Care Quality Dashboard</a>
+<a href="scent-study.html">Scent and exercise study</a>
+<a href="pokemon.html">Pokémon card marketplace</a>
+<a href="book-genres.html">Book genre network</a>
+<a href="experience.html">Full career</a>
+<a href="https://www.linkedin.com/in/ahamedsamirsarker/">LinkedIn</a>
+<a href="https://github.com/Itsamesamir">GitHub</a>
+</footer>
+</body>
+</html>

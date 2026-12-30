@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Book genre network by Ahamed Samir Sarker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Research on which book genres go together, whether that changes with ratings, and which genres connect the rest.">
+<meta name="theme-color" content="#cfd1ce">
+<link rel="canonical" href="https://itsamesamir.github.io/book-genres.html">
+<meta property="og:title" content="Book genre network by Ahamed Samir Sarker">
+<meta property="og:description" content="Research on which book genres go together, whether that changes with ratings, and which genres connect the rest.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://itsamesamir.github.io/book-genres.html">
+<meta property="og:image" content="https://itsamesamir.github.io/assets/share.jpg">
+<meta property="og:image:alt" content="Ahamed Samir Sarker. Somewhere between the client and the code">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/stix.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="assets/site.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="name" href="index.html">Ahamed Samir Sarker</a><nav aria-label="Main" style="display:flex"><a href="index.html#career">Career</a><a href="index.html#about" class="opt">How I work</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav></header>
+<main id="main">
+<div class="head noise"><h1 class="huge" style="view-transition-name:book-genres">Book genre network</h1><p class="say">Researching the best combinations of book genres.</p><p class="say">For a UCL course on complex networks I turned 10,352 books from Goodreads into a map of genres, to see which ones belong together and which hold the rest in place.</p><div class="actions"><a class="button" href="https://github.com/Itsamesamir/Network-Analysis">See the code on GitHub</a></div>
+<dl class="facts"><div><dt>My part</dt><dd>All of it: question, data, analysis and report</dd></div><div><dt>When</dt><dd>January 2025</dd></div><div><dt>Result</dt><dd>Fiction with Classics is the top pair at every rating</dd></div></dl></div>
+<section class="try"><div><h2>Explore the map</h2><p>Choose a genre to put it in the middle. Thicker lines mean more books in common. This shows 9 of the genres in the data.</p></div><div class="demo" data-demo="genres"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><button type="button" data-g="Fantasy" aria-pressed="false" style="--x:50.0%;--y:50.0%">Fantasy</button><button type="button" data-g="Romance" aria-pressed="false" style="--x:50.0%;--y:8.0%">Romance</button><button type="button" data-g="History" aria-pressed="false" style="--x:79.7%;--y:20.3%">History</button><button type="button" data-g="Classics" aria-pressed="false" style="--x:92.0%;--y:50.0%">Classics</button><button type="button" data-g="Mystery" aria-pressed="false" style="--x:79.7%;--y:79.7%">Mystery</button><button type="button" data-g="Science Fiction" aria-pressed="false" style="--x:50.0%;--y:92.0%">Sci-fi</button><button type="button" data-g="Philosophy" aria-pressed="false" style="--x:20.3%;--y:79.7%">Philosophy</button><button type="button" data-g="Biography" aria-pressed="false" style="--x:8.0%;--y:50.0%">Biography</button><button type="button" data-g="Horror" aria-pressed="false" style="--x:20.3%;--y:20.3%">Horror</button></div><p class="said" aria-live="polite">How often books in one genre are also shelved in another.</p><script type="application/json">{"size":{"Fantasy":2749,"Romance":1559,"History":1651,"Classics":3336,"Mystery":1683,"Science Fiction":1253,"Philosophy":1259,"Biography":1076,"Horror":753},"both":{"Fantasy|Classics":930,"Fantasy|Mystery":333,"Fantasy|Science Fiction":959,"Classics|Science Fiction":309,"History|Philosophy":450,"History|Biography":665,"Fantasy|Romance":443,"Romance|Mystery":250,"Fantasy|Philosophy":168,"Classics|Philosophy":601,"Science Fiction|Philosophy":49,"Philosophy|Biography":119,"Romance|Classics":395,"History|Mystery":75,"Mystery|Biography":45,"Classics|Biography":171,"Romance|Philosophy":29,"Classics|Mystery":267,"Classics|Horror":162,"Mystery|Horror":321,"Mystery|Science Fiction":168,"History|Classics":368,"Romance|Biography":15,"Fantasy|History":87,"Fantasy|Horror":534,"Science Fiction|Horror":221,"Romance|Science Fiction":103,"Fantasy|Biography":7,"Romance|Horror":68,"Mystery|Philosophy":16,"Biography|Horror":11,"Philosophy|Horror":16,"Romance|History":6,"History|Horror":12,"History|Science Fiction":7}}</script></div></section>
+<div class="body">
+<section class="pair" style="padding:0"><h2>The questions</h2><div><p>Which genres appear together most, and does that change for the books people rate highest? And which genres link the others together?</p><p>An answer could help an author choose a mix, or a shop decide what to suggest next.</p></div></section>
+<section class="pair" style="padding:0"><h2>What I found</h2><div><ul class="calls"><li><div><h3>Two genres touch almost everything</h3><p>Nonfiction shares books with 600 other genres and Fiction with 587. They are the hubs of the map.</p></div></li><li><div><h3>One pair always wins</h3><p>Fiction with Classics comes first in every rating band I compared, from 3.8 up to 4.5. History with Nonfiction is always in the top ten.</p></div></li><li><div><h3>The best-rated books mix differently</h3><p>Young Adult with Fiction, and Adventure with Fiction, only reach the top ten for books rated 4.2 to 4.5.</p></div></li><li><div><h3>No genre is the only bridge</h3><p>Reference, Art, Nonfiction, History and Audiobook do the most to link other genres, but each does only a little. The map doesn’t hang on any one of them.</p></div></li></ul></div></section>
+<section class="pair" style="padding:0"><h2>What it looks like</h2><div><figure><div class="paper"><img src="assets/genre-map.webp" width="1024" height="1024" loading="lazy" alt="A dense round cloud of hundreds of dots joined by thin lines. The colours blend into each other, with a few small groups sitting apart."></div><figcaption>Every dot is a genre and every line means shared books. Colours mark genres that tend to appear together. The groups run into each other, because most books sit in several genres at once.</figcaption></figure></div></section>
+<section class="pair" style="padding:0"><h2>What to keep in mind</h2><div><p>The data is mostly English-language books popular in the West, and it doesn’t show how tastes change over time. About 92% of the books are rated between 3.5 and 4.5, so the differences between bands are small ones.</p></div></section>
+</div>
+<a class="next noise" href="friction.html">Next project<strong class="huge" style="view-transition-name:friction">Friction</strong></a>
+</main>
+<div class="player glass" role="region" aria-label="Music" data-songs='[["assets/music/first-snow.mp3", "First Snow"], ["assets/music/fire-place.mp3", "Fire Place"], ["assets/music/winter-blues.mp3", "Winter Blues"]]' hidden><button type="button" data-do="rain" aria-label="Rain" aria-pressed="true" title="Rain on or off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.7a6.5 6.5 0 0 0 13 0C18.500 10.600 15 7 12 2.500z"/></svg></button><button type="button" data-do="back" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3v7l11-7v16L8 13v7H5z"/></svg></button><button type="button" data-do="play" aria-label="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button type="button" data-do="next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-3v7L5 4v16l11-7v7h3z"/></svg></button><p aria-live="polite"></p></div>
+<footer class="foot pad"><b>Ahamed Samir Sarker</b>
+<a href="friction.html">Friction</a>
+<a href="circle.html">Circle</a>
+<a href="care-quality.html">Care Quality Dashboard</a>
+<a href="scent-study.html">Scent and exercise study</a>
+<a href="pokemon.html">Pokémon card marketplace</a>
+<a href="book-genres.html">Book genre network</a>
+<a href="experience.html">Full career</a>
+<a href="https://www.linkedin.com/in/ahamedsamirsarker/">LinkedIn</a>
+<a href="https://github.com/Itsamesamir">GitHub</a>
+</footer>
+</body>
+</html>
